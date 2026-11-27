@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { BranchResolver } from "../core/branch-resolver";
-import { loadGraph } from "../core/graph-loader";
+import { BranchResolver } from "../core/branch-resolver.js";
+import { loadGraph } from "../core/graph-loader.js";
 
 function makeGraph(
   nodes: { id: string; type?: string }[],

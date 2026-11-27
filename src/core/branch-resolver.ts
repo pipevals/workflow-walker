@@ -1,4 +1,4 @@
-import type { PipelineGraph, WalkerEdge } from "./graph-loader";
+import type { PipelineGraph, WalkerEdge } from "./graph-loader.js";
 
 /**
  * Tracks which branches are active after branching nodes evaluate.

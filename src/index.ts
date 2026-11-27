@@ -1,8 +1,8 @@
 // Factory
-export { createWalker } from "./walker";
+export { createWalker } from "./walker.js";
 
 // Adapter interfaces
-export type { PersistenceAdapter, HookAdapter } from "./adapters";
+export type { PersistenceAdapter, HookAdapter } from "./adapters.js";
 
 // Types
 export type {
@@ -12,18 +12,22 @@ export type {
   StepRegistry,
   GraphSnapshot,
   WalkerConfig,
-} from "./types";
+} from "./types.js";
 
 // Core graph utilities
-export { loadGraph } from "./core/graph-loader";
+export { loadGraph } from "./core/graph-loader.js";
 export type {
   WalkerNode,
   WalkerEdge,
   PipelineGraph,
-} from "./core/graph-loader";
-export { topologicalSort } from "./core/topological-sort";
-export { BranchResolver } from "./core/branch-resolver";
-export { resolveInputs } from "./core/input-resolver";
+} from "./core/graph-loader.js";
+export { topologicalSort } from "./core/topological-sort.js";
+export { BranchResolver } from "./core/branch-resolver.js";
+export { resolveInputs } from "./core/input-resolver.js";
 
 // Dot-path utilities
-export { resolveDotPath, resolveTemplate, DotPathError } from "./core/dot-path";
+export {
+  resolveDotPath,
+  resolveTemplate,
+  DotPathError,
+} from "./core/dot-path.js";

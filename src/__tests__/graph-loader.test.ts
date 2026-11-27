@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { loadGraph } from "../core/graph-loader";
+import { loadGraph } from "../core/graph-loader.js";
 
 describe("loadGraph", () => {
   test("normalises optional node and edge fields", () => {

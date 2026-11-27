@@ -1,4 +1,4 @@
-import type { PipelineGraph, WalkerNode } from "./graph-loader";
+import type { PipelineGraph, WalkerNode } from "./graph-loader.js";
 
 /**
  * Produces a level-grouped topological ordering using Kahn's algorithm.

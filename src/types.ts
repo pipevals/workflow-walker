@@ -1,4 +1,4 @@
-import type { PersistenceAdapter, HookAdapter } from "./adapters";
+import type { PersistenceAdapter, HookAdapter } from "./adapters.js";
 
 // --- Execution types ---
 

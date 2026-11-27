@@ -1,18 +1,44 @@
 {
   "name": "@pipevals/workflow-walker",
   "version": "0.1.0",
+  "description": "Durable DAG walker for Vercel Workflow: runs a graph of steps level by level, with parallel fan-out, conditional branching and hook-based suspension.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pipevals/workflow-walker.git"
+  },
+  "homepage": "https://github.com/pipevals/workflow-walker#readme",
+  "bugs": "https://github.com/pipevals/workflow-walker/issues",
+  "keywords": [
+    "workflow",
+    "vercel-workflow",
+    "dag",
+    "durable-execution",
+    "orchestration"
+  ],
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
-    }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "src",
+    "!src/__tests__"
+  ],
   "scripts": {
-    "build": "tsc",
-    "clean": "rm -rf dist"
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check": "bun check",
+    "test": "bun test",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "prepublishOnly": "bun run check && bun test && bun run build"
   },
   "dependencies": {
     "lodash.get": "^4.4.2"
@@ -20,13 +46,17 @@
   "peerDependencies": {
     "workflow": "^4 || ^5"
   },
-  "devDependencies": {
-    "@types/lodash.get": "^4.4.9",
-    "typescript": "^5",
-    "workflow": "^5.8.0"
+  "peerDependenciesMeta": {
+    "workflow": {
+      "optional": true
+    }
   },
-  "files": [
-    "dist",
-    "src"
-  ]
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/lodash.get": "^4.4.9",
+    "typescript": "^5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -1,15 +1,15 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { createWalker } from "../walker";
-import { BranchResolver } from "../core/branch-resolver";
-import type { HookAdapter, PersistenceAdapter } from "../adapters";
-import type { WalkerNode } from "../core/graph-loader";
+import { createWalker } from "../walker.js";
+import { BranchResolver } from "../core/branch-resolver.js";
+import type { HookAdapter, PersistenceAdapter } from "../adapters.js";
+import type { WalkerNode } from "../core/graph-loader.js";
 import type {
   GraphSnapshot,
   StepHandler,
   StepInput,
   StepOutput,
   StepRegistry,
-} from "../types";
+} from "../types.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Harness

@@ -1,9 +1,9 @@
-import { loadGraph } from "./core/graph-loader";
-import type { WalkerNode } from "./core/graph-loader";
-import { topologicalSort } from "./core/topological-sort";
-import { resolveInputs } from "./core/input-resolver";
-import { BranchResolver } from "./core/branch-resolver";
-import type { WalkerConfig, StepInput } from "./types";
+import { loadGraph } from "./core/graph-loader.js";
+import type { WalkerNode } from "./core/graph-loader.js";
+import { topologicalSort } from "./core/topological-sort.js";
+import { resolveInputs } from "./core/input-resolver.js";
+import { BranchResolver } from "./core/branch-resolver.js";
+import type { WalkerConfig, StepInput } from "./types.js";
 
 /**
  * Creates a pipeline orchestration function.

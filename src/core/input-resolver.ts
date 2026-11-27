@@ -1,5 +1,5 @@
-import type { StepInput } from "../types";
-import type { PipelineGraph, WalkerNode } from "./graph-loader";
+import type { StepInput } from "../types.js";
+import type { PipelineGraph, WalkerNode } from "./graph-loader.js";
 
 /**
  * Builds a StepInput for a node by gathering the outputs of all upstream

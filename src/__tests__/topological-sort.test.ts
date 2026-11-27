@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { topologicalSort } from "../core/topological-sort";
-import { loadGraph } from "../core/graph-loader";
+import { topologicalSort } from "../core/topological-sort.js";
+import { loadGraph } from "../core/graph-loader.js";
 
 function makeSnapshot(
   nodes: { id: string; type?: string }[],

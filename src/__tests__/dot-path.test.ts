@@ -3,7 +3,7 @@ import {
   resolveDotPath,
   resolveTemplate,
   DotPathError,
-} from "../core/dot-path";
+} from "../core/dot-path.js";
 
 describe("resolveDotPath", () => {
   test("resolves nested path", () => {

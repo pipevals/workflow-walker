@@ -1,5 +1,5 @@
-import type { GraphSnapshot, StepInput } from "./types";
-import type { WalkerNode } from "./core/graph-loader";
+import type { GraphSnapshot, StepInput } from "./types.js";
+import type { WalkerNode } from "./core/graph-loader.js";
 
 // --- Persistence adapter ---
 
