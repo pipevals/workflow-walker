@@ -1,6 +1,9 @@
 // Factory
 export { createWalker } from "./walker.js";
 
+// Durable runtime
+export { directRuntime } from "./runtime.js";
+
 // Adapter interfaces
 export type { PersistenceAdapter, HookAdapter } from "./adapters.js";
 
@@ -12,6 +15,7 @@ export type {
   StepRegistry,
   GraphSnapshot,
   WalkerConfig,
+  WalkerRuntime,
 } from "./types.js";
 
 // Core graph utilities

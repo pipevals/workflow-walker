@@ -40,10 +40,29 @@ export interface GraphSnapshot {
   }>;
 }
 
+// --- Durable runtime ---
+
+/**
+ * Where the walker's durable steps run. Every persistence call and step handler
+ * goes through `step(name, fn)`.
+ *
+ * Names are deterministic: for the same run they come in the same order on
+ * every execution, so an engine that caches steps by name (Inngest's
+ * `step.run`, Cloudflare Workflows' `step.do`) can replay `orchestrate` after a
+ * crash and resume from the first step it has not recorded. The names are
+ * `run:load`, `run:status:<status>` and `node:<nodeId>:<phase>`, where phase is
+ * `running`, `handler`, `completed` or `failed`.
+ */
+export interface WalkerRuntime {
+  step<T>(name: string, fn: () => Promise<T>): Promise<T>;
+}
+
 // --- Walker configuration ---
 
 export interface WalkerConfig {
   persistence: PersistenceAdapter;
   steps: StepRegistry;
   hooks?: HookAdapter;
+  /** Defaults to `directRuntime`, which runs every step directly. */
+  runtime?: WalkerRuntime;
 }

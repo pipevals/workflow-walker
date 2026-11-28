@@ -3,18 +3,22 @@ import type { WalkerNode } from "./core/graph-loader.js";
 import { topologicalSort } from "./core/topological-sort.js";
 import { resolveInputs } from "./core/input-resolver.js";
 import { BranchResolver } from "./core/branch-resolver.js";
+import { directRuntime } from "./runtime.js";
 import type { WalkerConfig, StepInput } from "./types.js";
 
 /**
  * Creates a pipeline orchestration function.
  *
- * The returned function does NOT carry `"use workflow"` — the consumer must
- * wrap it in their own exported function with that directive.
+ * Durable step boundaries come from one of two places:
+ * - With Vercel Workflow, `"use step"` on the consumer's PersistenceAdapter
+ *   methods and StepRegistry handlers, and the default `directRuntime`. The
+ *   returned function does not carry `"use workflow"`: wrap it in your own
+ *   exported function with that directive.
+ * - With an engine that has a runtime step API (Inngest, Cloudflare
+ *   Workflows, …), a `runtime` whose `step(name, fn)` calls it.
  *
- * Step boundaries are provided by the consumer's adapters and handlers:
- * - PersistenceAdapter methods should carry `"use step"`
- * - StepRegistry handlers should carry `"use step"`
- * - HookAdapter.executeSuspendable runs at workflow level (for hook suspension)
+ * HookAdapter.executeSuspendable always runs outside a step, so it can wait
+ * on the engine's hooks or events.
  *
  * @example
  * ```ts
@@ -31,6 +35,9 @@ import type { WalkerConfig, StepInput } from "./types.js";
  */
 export function createWalker(config: WalkerConfig) {
   const { persistence, steps, hooks } = config;
+  const runtime = config.runtime ?? directRuntime;
+  const step = <T>(name: string, fn: () => Promise<T>) =>
+    runtime.step(name, fn);
   const branchingTypes = new Set(
     Object.entries(steps)
       .filter(([, entry]) => entry.branches)
@@ -45,9 +52,12 @@ export function createWalker(config: WalkerConfig) {
     let terminalStatusWritten = false;
 
     try {
-      const { graphSnapshot, triggerPayload } =
-        await persistence.loadRunData(runId);
-      await persistence.updateRunStatus(runId, "running");
+      const { graphSnapshot, triggerPayload } = await step("run:load", () =>
+        persistence.loadRunData(runId),
+      );
+      await step("run:status:running", () =>
+        persistence.updateRunStatus(runId, "running"),
+      );
 
       const graph = loadGraph(graphSnapshot);
       const levels = topologicalSort(graph);
@@ -118,16 +128,22 @@ export function createWalker(config: WalkerConfig) {
 
       terminalStatusWritten = true;
       if (failed) {
-        await persistence.updateRunStatus(runId, "failed");
+        await step("run:status:failed", () =>
+          persistence.updateRunStatus(runId, "failed"),
+        );
         throw firstError;
       }
 
-      await persistence.updateRunStatus(runId, "completed");
+      await step("run:status:completed", () =>
+        persistence.updateRunStatus(runId, "completed"),
+      );
       return Object.fromEntries(results);
     } catch (error) {
       if (!terminalStatusWritten) {
         try {
-          await persistence.updateRunStatus(runId, "failed");
+          await step("run:status:failed", () =>
+            persistence.updateRunStatus(runId, "failed"),
+          );
         } catch {
           // Keep the original error; the status write is best-effort here.
         }
@@ -144,12 +160,15 @@ export function createWalker(config: WalkerConfig) {
       try {
         return await hooks!.executeSuspendable(rId, node, input);
       } catch (error) {
-        await persistence.recordStepFailed(
-          rId,
-          node.id,
-          { steps: input.steps, trigger: input.trigger },
-          error,
-          Date.now() - start,
+        const durationMs = Date.now() - start;
+        await step(`node:${node.id}:failed`, () =>
+          persistence.recordStepFailed(
+            rId,
+            node.id,
+            { steps: input.steps, trigger: input.trigger },
+            error,
+            durationMs,
+          ),
         );
         throw error;
       }
@@ -162,7 +181,9 @@ export function createWalker(config: WalkerConfig) {
       nodeConfig: Record<string, unknown>,
       input: StepInput,
     ): Promise<Record<string, unknown>> {
-      await persistence.recordStepRunning(rId, nodeId);
+      await step(`node:${nodeId}:running`, () =>
+        persistence.recordStepRunning(rId, nodeId),
+      );
       const start = Date.now();
       const inputSnapshot = { steps: input.steps, trigger: input.trigger };
 
@@ -171,24 +192,36 @@ export function createWalker(config: WalkerConfig) {
         if (!entry) {
           throw new Error(`Unknown step type "${nodeType}"`);
         }
-        const output = await entry.handler(nodeConfig, input);
-        const durationMs = Date.now() - start;
-        await persistence.recordStepCompleted(
-          rId,
-          nodeId,
-          inputSnapshot,
-          output,
-          durationMs,
+        // Timed inside the step, so a replay records the original duration
+        // rather than the time it took to read the cached result.
+        const { output, durationMs } = await step(
+          `node:${nodeId}:handler`,
+          async () => {
+            const handlerStart = Date.now();
+            const output = await entry.handler(nodeConfig, input);
+            return { output, durationMs: Date.now() - handlerStart };
+          },
+        );
+        await step(`node:${nodeId}:completed`, () =>
+          persistence.recordStepCompleted(
+            rId,
+            nodeId,
+            inputSnapshot,
+            output,
+            durationMs,
+          ),
         );
         return output;
       } catch (error) {
         const durationMs = Date.now() - start;
-        await persistence.recordStepFailed(
-          rId,
-          nodeId,
-          inputSnapshot,
-          error,
-          durationMs,
+        await step(`node:${nodeId}:failed`, () =>
+          persistence.recordStepFailed(
+            rId,
+            nodeId,
+            inputSnapshot,
+            error,
+            durationMs,
+          ),
         );
         throw error;
       }
