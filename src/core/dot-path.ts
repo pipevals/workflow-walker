@@ -36,7 +36,7 @@ export function resolveDotPath(obj: unknown, path: string): unknown {
  * Labels with spaces (e.g. "steps.Collect Responses.x") should use
  * interpolation syntax: "${steps.Collect Responses.x}".
  */
-const WHOLE_DOTPATH_RE = /^(?:steps|trigger)\.[\w.\[\]]+$/;
+const WHOLE_DOTPATH_RE = /^(?:steps|trigger)\.[\w.\[\]-]+$/;
 
 /**
  * Matches interpolation expressions: ${steps.X.Y}, ${trigger.X},

@@ -40,6 +40,18 @@ describe("resolveDotPath", () => {
 });
 
 describe("resolveTemplate", () => {
+  // Auto-wire falls back to the node id (a UUID) when a node has no slug.
+  test("resolves a whole-string dot-path through a hyphenated node id", () => {
+    const id = "3f2a6c1e-9b7d-4c2a-8f1e-2d5b7a9c0e41";
+    const context = {
+      steps: { [id]: { text: "hello", score: 0.9 } },
+      trigger: {},
+    };
+
+    expect(resolveTemplate(`steps.${id}.text`, context)).toBe("hello");
+    expect(resolveTemplate(`steps.${id}.score`, context)).toBe(0.9);
+  });
+
   test("resolves dot-path strings starting with steps.", () => {
     const ctx = { steps: { n1: { score: 0.9 } }, trigger: {} };
     expect(resolveTemplate("steps.n1.score", ctx)).toBe(0.9);
