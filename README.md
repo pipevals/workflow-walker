@@ -16,10 +16,15 @@ bun add @pipevals/workflow-walker
 # or: npm install @pipevals/workflow-walker
 ```
 
-The walker itself does not import `workflow`. Your app needs `workflow` 4 or 5
-to provide the durable runtime.
+The walker itself does not depend on a durable engine. It runs on
+[Vercel Workflow](https://workflow-sdk.dev) 4 or 5, on engines with a runtime
+step API such as Inngest, Cloudflare Workflows and AWS Lambda durable functions,
+or in-process. See [Runtimes](#runtimes).
 
 ## Quick start
+
+This is the Vercel Workflow setup; for other engines see
+[docs/runtimes.md](./docs/runtimes.md).
 
 ```ts
 import {
@@ -126,7 +131,49 @@ node is recorded with `recordStepFailed`.
 Workflow cancellation is a run-level event and never throws into the
 workflow, so a cancelled run keeps the status your cancel path wrote.
 
-## Constraints
+## Runtimes
+
+Every persistence call and step handler is a durable step. On Vercel Workflow,
+the `"use step"` directives on your adapters and handlers mark them, and you
+keep the default runtime. On an engine that marks steps with a call, pass a
+`runtime` that forwards to it:
+
+```ts
+// Inngest
+createWalker({
+  persistence,
+  steps,
+  runtime: { step: (name, fn) => step.run(name, fn) as ReturnType<typeof fn> },
+});
+
+// Cloudflare Workflows
+createWalker({
+  persistence,
+  steps,
+  runtime: { step: (name, fn) => step.do(name, fn as () => Promise<never>) },
+});
+
+// AWS Lambda durable functions
+createWalker({
+  persistence,
+  steps,
+  runtime: {
+    step: (name, fn) => context.step(name, fn) as ReturnType<typeof fn>,
+  },
+});
+```
+
+Step names are deterministic (`run:load`, `node:<nodeId>:handler`, …), so an
+engine that caches steps by name can replay a run after a crash and resume
+from the first unfinished step.
+
+- [docs/runtimes.md](./docs/runtimes.md) is the full guide for each engine,
+  including suspension (hooks, events and callbacks), starting and cancelling
+  runs, and how to write a runtime for another engine.
+- [examples/](./examples) has runnable examples: an in-process run, and a
+  caching runtime that crashes part-way and resumes.
+
+## Constraints on Vercel Workflow
 
 ### `"use workflow"` must be in your source
 
@@ -144,10 +191,12 @@ at the workflow level, so only the database work inside it goes in steps.
 
 ## API
 
-- `createWalker({ persistence, steps, hooks? })` returns `orchestrate(runId)`.
+- `createWalker({ persistence, steps, hooks?, runtime? })` returns
+  `orchestrate(runId)`.
+- `directRuntime`, the default runtime, runs every step directly.
 - Types: `PersistenceAdapter`, `HookAdapter`, `StepRegistry`, `StepHandler`,
-  `StepInput`, `StepOutput`, `GraphSnapshot`, `WalkerConfig`, `WalkerNode`,
-  `WalkerEdge`, `PipelineGraph`.
+  `StepInput`, `StepOutput`, `GraphSnapshot`, `WalkerConfig`, `WalkerRuntime`,
+  `WalkerNode`, `WalkerEdge`, `PipelineGraph`.
 - Graph utilities: `loadGraph`, `topologicalSort`, `BranchResolver`,
   `resolveInputs`.
 - Dot-path utilities: `resolveDotPath`, `resolveTemplate`, `DotPathError`.
@@ -158,6 +207,7 @@ at the workflow level, so only the database work inside it goes in steps.
 bun install
 bun run check   # type check
 bun test
+bun run examples
 bun run build   # dist/
 ```
 
