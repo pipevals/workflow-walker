@@ -1,10 +1,15 @@
 # @pipevals/workflow-walker
 
-A durable DAG walker for [Vercel Workflow](https://workflow-sdk.dev). It runs a
-graph of steps level by level, in parallel within a level, follows conditional
-branches, and can suspend on hooks (for example, to wait for a human review).
-You bring the persistence, the step handlers and the `"use workflow"` /
-`"use step"` boundaries; the walker brings the orchestration.
+A durable DAG walker. It runs a graph of steps level by level, in parallel
+within a level, follows conditional branches, and can suspend on hooks (for
+example, to wait for a human review). You bring the persistence, the step
+handlers and a durable engine; the walker brings the orchestration.
+
+It runs on [Vercel Workflow](https://workflow-sdk.dev),
+[Inngest](https://www.inngest.com),
+[Cloudflare Workflows](https://developers.cloudflare.com/workflows/) and
+[AWS Lambda durable functions](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html),
+or in-process with no engine at all. See [Runtimes](#runtimes).
 
 It was extracted from [pipevals](https://github.com/pipevals/pipevals), where it
 runs LLM evaluation pipelines.
@@ -16,10 +21,8 @@ bun add @pipevals/workflow-walker
 # or: npm install @pipevals/workflow-walker
 ```
 
-The walker itself does not depend on a durable engine. It runs on
-[Vercel Workflow](https://workflow-sdk.dev) 4 or 5, on engines with a runtime
-step API such as Inngest, Cloudflare Workflows and AWS Lambda durable functions,
-or in-process. See [Runtimes](#runtimes).
+The package has no dependency on a durable engine; your app brings its own
+(for Vercel Workflow, `workflow` 4 or 5).
 
 ## Quick start
 
