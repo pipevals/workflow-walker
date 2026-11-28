@@ -1,6 +1,6 @@
 {
   "name": "@pipevals/workflow-walker",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Durable DAG walker for Vercel Workflow: runs a graph of steps level by level, with parallel fan-out, conditional branching and hook-based suspension.",
   "license": "MIT",
   "repository": {
