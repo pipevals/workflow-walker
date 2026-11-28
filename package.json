@@ -36,6 +36,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "check": "bun check",
     "test": "bun test",
+    "examples": "bun examples/in-process.ts && bun examples/durable-runtime.ts",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "prepublishOnly": "bun run check && bun test && bun run build"

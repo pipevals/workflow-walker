@@ -20,5 +20,6 @@ jobs:
       - run: bun run check
       - run: bun run format:check
       - run: bun test
+      - run: bun run examples
       - run: bun run build
       - run: npm pack --dry-run
