@@ -1,6 +1,6 @@
 {
   "name": "@pipevals/workflow-walker",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Durable DAG walker for Vercel Workflow, Inngest, Cloudflare Workflows and AWS Lambda durable functions: parallel levels, conditional branching and human-in-the-loop suspension.",
   "license": "MIT",
   "repository": {
