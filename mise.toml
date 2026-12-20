@@ -1,0 +1,4 @@
+[tools]
+bun = "1.4.5"
+# The tsc build and npm pack run on Node, as in CI.
+node = "24"
