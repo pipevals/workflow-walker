@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame with
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format codebase with bun fmt
+90fe63273d2291cb74c6f75c0b9232d00bf583b6
