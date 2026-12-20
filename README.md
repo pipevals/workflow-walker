@@ -208,11 +208,15 @@ at the workflow level, so only the database work inside it goes in steps.
 
 ```sh
 bun install
-bun run check   # type check
-bun test
+bun run check      # type check, format check, oxlint, tests
+bun run format     # format the code and docs with bun fmt
 bun run examples
-bun run build   # dist/
+bun run build      # dist/
 ```
+
+`mise.toml` pins the Bun and Node versions CI uses (`packageManager` names the
+same Bun), and `bunfig.toml` makes `bun add` write exact versions and holds
+new versions back for seven days.
 
 ## License
 
