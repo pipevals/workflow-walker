@@ -58,7 +58,7 @@ function fixture(
     async recordStepCompleted(runId, nodeId, input, output, durationMs) {
       calls.push(["recordStepCompleted", nodeId, durationMs]);
     },
-    async recordStepFailed(runId, nodeId, input, error, durationMs) {
+    async recordStepFailed(runId, nodeId) {
       calls.push(["recordStepFailed", nodeId]);
     },
   };
