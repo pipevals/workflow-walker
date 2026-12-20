@@ -41,12 +41,14 @@
   ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "check": "bun check",
+    "check": "bun run typecheck && bun run format:check && bun run lint && bun test",
+    "typecheck": "bun check --no-script",
+    "lint": "oxlint --deny-warnings",
     "test": "bun test",
     "examples": "bun examples/in-process.ts && bun examples/durable-runtime.ts",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "prepublishOnly": "bun run check && bun test && bun run build"
+    "prepublishOnly": "bun run check && bun run build"
   },
   "packageManager": "bun@1.4.5",
   "dependencies": {
@@ -63,6 +65,7 @@
   "devDependencies": {
     "@types/bun": "1.4.5",
     "@types/lodash.get": "^4.4.9",
+    "oxlint": "1.97.0",
     "typescript": "7.0.2"
   },
   "publishConfig": {
