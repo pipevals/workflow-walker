@@ -3,3 +3,5 @@
 
 # Format codebase with bun fmt
 90fe63273d2291cb74c6f75c0b9232d00bf583b6
+# Format at 100 columns with bun fmt
+556c33d4de62ec0f58d12e6af18a754ec6b9528e
