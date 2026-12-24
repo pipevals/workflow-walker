@@ -84,9 +84,7 @@ export class BranchResolver {
       return true;
     }
 
-    const branchEdges = incomingEdges.filter((edge) =>
-      this.isBranchingEdge(edge, graph),
-    );
+    const branchEdges = incomingEdges.filter((edge) => this.isBranchingEdge(edge, graph));
     const gatingEdges = branchEdges.length > 0 ? branchEdges : incomingEdges;
 
     // Provisional answer: a cycle back to this node is not a path to it.

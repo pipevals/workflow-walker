@@ -36,8 +36,7 @@ import type { WalkerConfig, StepInput } from "./types.js";
 export function createWalker(config: WalkerConfig) {
   const { persistence, steps, hooks } = config;
   const runtime = config.runtime ?? directRuntime;
-  const step = <T>(name: string, fn: () => Promise<T>) =>
-    runtime.step(name, fn);
+  const step = <T>(name: string, fn: () => Promise<T>) => runtime.step(name, fn);
   const branchingTypes = new Set(
     Object.entries(steps)
       .filter(([, entry]) => entry.branches)
@@ -55,9 +54,7 @@ export function createWalker(config: WalkerConfig) {
       const { graphSnapshot, triggerPayload } = await step("run:load", () =>
         persistence.loadRunData(runId),
       );
-      await step("run:status:running", () =>
-        persistence.updateRunStatus(runId, "running"),
-      );
+      await step("run:status:running", () => persistence.updateRunStatus(runId, "running"));
 
       const graph = loadGraph(graphSnapshot);
       const levels = topologicalSort(graph);
@@ -75,18 +72,8 @@ export function createWalker(config: WalkerConfig) {
         const reachability = new Map<string, boolean>();
         const readyNodes = level.filter(
           (node) =>
-            branchResolver.isNodeReady(
-              node.id,
-              graph,
-              completedNodes,
-              reachability,
-            ) &&
-            branchResolver.isNodeReachable(
-              node.id,
-              graph,
-              completedNodes,
-              reachability,
-            ),
+            branchResolver.isNodeReady(node.id, graph, completedNodes, reachability) &&
+            branchResolver.isNodeReachable(node.id, graph, completedNodes, reachability),
         );
 
         if (readyNodes.length === 0) continue;
@@ -128,22 +115,16 @@ export function createWalker(config: WalkerConfig) {
 
       terminalStatusWritten = true;
       if (failed) {
-        await step("run:status:failed", () =>
-          persistence.updateRunStatus(runId, "failed"),
-        );
+        await step("run:status:failed", () => persistence.updateRunStatus(runId, "failed"));
         throw firstError;
       }
 
-      await step("run:status:completed", () =>
-        persistence.updateRunStatus(runId, "completed"),
-      );
+      await step("run:status:completed", () => persistence.updateRunStatus(runId, "completed"));
       return Object.fromEntries(results);
     } catch (error) {
       if (!terminalStatusWritten) {
         try {
-          await step("run:status:failed", () =>
-            persistence.updateRunStatus(runId, "failed"),
-          );
+          await step("run:status:failed", () => persistence.updateRunStatus(runId, "failed"));
         } catch {
           // Keep the original error; the status write is best-effort here.
         }
@@ -181,9 +162,7 @@ export function createWalker(config: WalkerConfig) {
       nodeConfig: Record<string, unknown>,
       input: StepInput,
     ): Promise<Record<string, unknown>> {
-      await step(`node:${nodeId}:running`, () =>
-        persistence.recordStepRunning(rId, nodeId),
-      );
+      await step(`node:${nodeId}:running`, () => persistence.recordStepRunning(rId, nodeId));
       const start = Date.now();
       const inputSnapshot = { steps: input.steps, trigger: input.trigger };
 
@@ -194,34 +173,19 @@ export function createWalker(config: WalkerConfig) {
         }
         // Timed inside the step, so a replay records the original duration
         // rather than the time it took to read the cached result.
-        const { output, durationMs } = await step(
-          `node:${nodeId}:handler`,
-          async () => {
-            const handlerStart = Date.now();
-            const output = await entry.handler(nodeConfig, input);
-            return { output, durationMs: Date.now() - handlerStart };
-          },
-        );
+        const { output, durationMs } = await step(`node:${nodeId}:handler`, async () => {
+          const handlerStart = Date.now();
+          const output = await entry.handler(nodeConfig, input);
+          return { output, durationMs: Date.now() - handlerStart };
+        });
         await step(`node:${nodeId}:completed`, () =>
-          persistence.recordStepCompleted(
-            rId,
-            nodeId,
-            inputSnapshot,
-            output,
-            durationMs,
-          ),
+          persistence.recordStepCompleted(rId, nodeId, inputSnapshot, output, durationMs),
         );
         return output;
       } catch (error) {
         const durationMs = Date.now() - start;
         await step(`node:${nodeId}:failed`, () =>
-          persistence.recordStepFailed(
-            rId,
-            nodeId,
-            inputSnapshot,
-            error,
-            durationMs,
-          ),
+          persistence.recordStepFailed(rId, nodeId, inputSnapshot, error, durationMs),
         );
         throw error;
       }

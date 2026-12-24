@@ -25,10 +25,7 @@ export interface PipelineGraph {
   nodeMap: Map<string, WalkerNode>;
 }
 
-export function loadGraph(snapshot: {
-  nodes: unknown[];
-  edges: unknown[];
-}): PipelineGraph {
+export function loadGraph(snapshot: { nodes: unknown[]; edges: unknown[] }): PipelineGraph {
   const nodes = snapshot.nodes.map((raw) => {
     const n = raw as Record<string, unknown>;
     return {

@@ -23,8 +23,7 @@ function snapshot(
       return { id, type, config: { name: id } };
     }),
     edges: edges.map((spec, i) => {
-      const [, sourceNodeId, sourceHandle, targetNodeId] =
-        /^(\w+)(?::(\w+))?->(\w+)$/.exec(spec)!;
+      const [, sourceNodeId, sourceHandle, targetNodeId] = /^(\w+)(?::(\w+))?->(\w+)$/.exec(spec)!;
       return {
         id: `e${i}`,
         sourceNodeId,
@@ -93,10 +92,7 @@ class Crash extends Error {}
  * returned on later executions without running them. `crashBefore` simulates
  * the process dying when that step is reached: it and every later step throw.
  */
-function cachingRuntime(
-  cache = new Map<string, unknown>(),
-  crashBefore?: string,
-) {
+function cachingRuntime(cache = new Map<string, unknown>(), crashBefore?: string) {
   const executed: string[] = [];
   let dead = false;
   const runtime: WalkerRuntime = {
@@ -142,9 +138,9 @@ describe("WalkerRuntime", () => {
   test("the default runtime runs steps directly", async () => {
     const f = fixture(snapshot(["A"]));
 
-    await expect(
-      createWalker({ ...f, runtime: directRuntime })(RUN_ID),
-    ).resolves.toEqual({ A: { value: "A-out" } });
+    await expect(createWalker({ ...f, runtime: directRuntime })(RUN_ID)).resolves.toEqual({
+      A: { value: "A-out" },
+    });
     await expect(createWalker(f)(RUN_ID)).resolves.toEqual({
       A: { value: "A-out" },
     });
@@ -196,16 +192,14 @@ describe("WalkerRuntime", () => {
     const f = fixture(graph);
     const crashed = cachingRuntime(new Map(), "node:B:handler");
 
-    await expect(
-      createWalker({ ...f, runtime: crashed.runtime })(RUN_ID),
-    ).rejects.toBeInstanceOf(Crash);
+    await expect(createWalker({ ...f, runtime: crashed.runtime })(RUN_ID)).rejects.toBeInstanceOf(
+      Crash,
+    );
     expect(f.ran).toEqual(["A"]);
     expect(crashed.cache.has("run:status:failed")).toBe(false);
 
     const resumed = cachingRuntime(crashed.cache);
-    const results = await createWalker({ ...f, runtime: resumed.runtime })(
-      RUN_ID,
-    );
+    const results = await createWalker({ ...f, runtime: resumed.runtime })(RUN_ID);
 
     expect(results).toEqual({
       A: { value: "A-out" },
@@ -235,17 +229,15 @@ describe("WalkerRuntime", () => {
     });
     const crashed = cachingRuntime(new Map(), "node:A:completed");
 
-    await expect(
-      createWalker({ ...f, runtime: crashed.runtime })(RUN_ID),
-    ).rejects.toBeInstanceOf(Crash);
+    await expect(createWalker({ ...f, runtime: crashed.runtime })(RUN_ID)).rejects.toBeInstanceOf(
+      Crash,
+    );
     await createWalker({
       ...f,
       runtime: cachingRuntime(crashed.cache).runtime,
     })(RUN_ID);
 
-    const [, , durationMs] = f.calls.find(
-      ([m]) => m === "recordStepCompleted",
-    )!;
+    const [, , durationMs] = f.calls.find(([m]) => m === "recordStepCompleted")!;
     expect(durationMs as number).toBeGreaterThanOrEqual(25);
   });
 
@@ -316,13 +308,9 @@ describe("WalkerRuntime", () => {
       },
     };
 
-    await expect(createWalker({ ...f, hooks, runtime })(RUN_ID)).rejects.toBe(
-      aborted,
-    );
+    await expect(createWalker({ ...f, hooks, runtime })(RUN_ID)).rejects.toBe(aborted);
 
     expect(suspendedInsideStep).toBe(false);
-    expect(names.filter((n) => n.startsWith("node:R:"))).toEqual([
-      "node:R:failed",
-    ]);
+    expect(names.filter((n) => n.startsWith("node:R:"))).toEqual(["node:R:failed"]);
   });
 });

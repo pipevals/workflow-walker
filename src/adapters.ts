@@ -9,10 +9,7 @@ export interface PersistenceAdapter {
     triggerPayload: Record<string, unknown>;
   }>;
 
-  updateRunStatus(
-    runId: string,
-    status: "running" | "completed" | "failed",
-  ): Promise<void>;
+  updateRunStatus(runId: string, status: "running" | "completed" | "failed"): Promise<void>;
 
   recordStepRunning(runId: string, nodeId: string): Promise<void>;
 

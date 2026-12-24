@@ -95,11 +95,7 @@ const results = await createWalker({
 console.log(`  steps that ran: ${second.ran.join(", ")}`);
 console.log(`  results: ${JSON.stringify(results)}`);
 
-console.log(
-  `\nEach handler ran once across both executions: ${handlerRuns.join(", ")}`,
-);
+console.log(`\nEach handler ran once across both executions: ${handlerRuns.join(", ")}`);
 if (handlerRuns.join() !== "fetch,score,report") {
-  throw new Error(
-    `expected each handler to run exactly once, got ${handlerRuns.join(", ")}`,
-  );
+  throw new Error(`expected each handler to run exactly once, got ${handlerRuns.join(", ")}`);
 }

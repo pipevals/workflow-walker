@@ -234,11 +234,7 @@ in `step.do(name, fn)` and uses the name as the cache key. Build the walker in
 the workflow's `run` method.
 
 ```ts
-import {
-  WorkflowEntrypoint,
-  type WorkflowEvent,
-  type WorkflowStep,
-} from "cloudflare:workers";
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import { createWalker, type HookAdapter } from "@pipevals/workflow-walker";
 
 type Params = { runId: string };
@@ -254,13 +250,10 @@ export class RunPipeline extends WorkflowEntrypoint<Env, Params> {
         await step.do(`node:${node.id}:create-task`, () =>
           createReviewTask(env, runId, node.id, input),
         );
-        const review = await step.waitForEvent<Review>(
-          `node:${node.id}:review`,
-          {
-            type: `review-${node.id}`,
-            timeout: "7 days",
-          },
-        );
+        const review = await step.waitForEvent<Review>(`node:${node.id}:review`, {
+          type: `review-${node.id}`,
+          timeout: "7 days",
+        });
         return { score: review.payload.score };
       },
     };
@@ -294,10 +287,7 @@ replay the handler when it resumes. Pass a runtime that forwards to
 receives a callback id for whoever completes the review.
 
 ```ts
-import {
-  withDurableExecution,
-  type DurableContext,
-} from "@aws/durable-execution-sdk-js";
+import { withDurableExecution, type DurableContext } from "@aws/durable-execution-sdk-js";
 import { createWalker, type HookAdapter } from "@pipevals/workflow-walker";
 
 export const handler = withDurableExecution(
@@ -309,8 +299,7 @@ export const handler = withDurableExecution(
           `node:${node.id}:review`,
           // Store the callback id with the review task; the reviewer's API
           // completes it with SendDurableExecutionCallbackSuccess.
-          async (callbackId) =>
-            createReviewTask(runId, node.id, input, callbackId),
+          async (callbackId) => createReviewTask(runId, node.id, input, callbackId),
           { timeout: { hours: 168 } },
         );
         return { review };

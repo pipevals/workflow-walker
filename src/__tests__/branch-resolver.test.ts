@@ -50,10 +50,7 @@ describe("BranchResolver", () => {
 
   //  a → b
   test("node after non-branching source is always reachable", () => {
-    const graph = makeGraph(
-      [{ id: "a" }, { id: "b" }],
-      [{ sourceNodeId: "a", targetNodeId: "b" }],
-    );
+    const graph = makeGraph([{ id: "a" }, { id: "b" }], [{ sourceNodeId: "a", targetNodeId: "b" }]);
 
     const br = new BranchResolver(BRANCHING);
     expect(br.isNodeReady("b", graph, new Set(["a"]))).toBe(true);
@@ -63,12 +60,7 @@ describe("BranchResolver", () => {
   //         └─false─→ y ─┼→ merge
   test("convergence after branch: merge node executes on active path only", () => {
     const graph = makeGraph(
-      [
-        { id: "cond", type: "condition" },
-        { id: "x" },
-        { id: "y" },
-        { id: "merge" },
-      ],
+      [{ id: "cond", type: "condition" }, { id: "x" }, { id: "y" }, { id: "merge" }],
       [
         { sourceNodeId: "cond", targetNodeId: "x", sourceHandle: "true" },
         { sourceNodeId: "cond", targetNodeId: "y", sourceHandle: "false" },

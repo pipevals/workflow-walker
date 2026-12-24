@@ -1,9 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  resolveDotPath,
-  resolveTemplate,
-  DotPathError,
-} from "../core/dot-path.js";
+import { resolveDotPath, resolveTemplate, DotPathError } from "../core/dot-path.js";
 
 describe("resolveDotPath", () => {
   test("resolves nested path", () => {
@@ -69,10 +65,7 @@ describe("resolveTemplate", () => {
 
   test("recursively resolves objects", () => {
     const ctx = { steps: { n1: { val: 42 } }, trigger: {} };
-    const result = resolveTemplate(
-      { key: "steps.n1.val", other: "static" },
-      ctx,
-    );
+    const result = resolveTemplate({ key: "steps.n1.val", other: "static" }, ctx);
     expect(result).toEqual({ key: 42, other: "static" });
   });
 
@@ -97,9 +90,7 @@ describe("resolveTemplate", () => {
       "Evaluate this response: ${steps.gen.text} for prompt: ${trigger.prompt}",
       ctx,
     );
-    expect(result).toBe(
-      "Evaluate this response: Hello world for prompt: Say hi",
-    );
+    expect(result).toBe("Evaluate this response: Hello world for prompt: Say hi");
   });
 
   test("interpolates {{steps.X.Y}} within a string", () => {
@@ -122,9 +113,7 @@ describe("resolveTemplate", () => {
 
   test("interpolation throws on missing path", () => {
     const ctx = { steps: {}, trigger: {} };
-    expect(() => resolveTemplate("Value: ${steps.missing.key}", ctx)).toThrow(
-      DotPathError,
-    );
+    expect(() => resolveTemplate("Value: ${steps.missing.key}", ctx)).toThrow(DotPathError);
   });
 
   test("leaves ${non.dotpath} expressions untouched", () => {
@@ -139,9 +128,7 @@ describe("resolveTemplate", () => {
 
   test("string starting with steps. but containing extra text is not a whole-string dot-path", () => {
     const ctx = { steps: { foo: { bar: "val" } }, trigger: {} };
-    expect(resolveTemplate("steps.foo.bar extra text", ctx)).toBe(
-      "steps.foo.bar extra text",
-    );
+    expect(resolveTemplate("steps.foo.bar extra text", ctx)).toBe("steps.foo.bar extra text");
   });
 
   test("labels with spaces use interpolation syntax, not whole-string dot-path", () => {
@@ -149,8 +136,6 @@ describe("resolveTemplate", () => {
       steps: { "Collect Responses": { response_a: "hello" } },
       trigger: {},
     };
-    expect(resolveTemplate("${steps.Collect Responses.response_a}", ctx)).toBe(
-      "hello",
-    );
+    expect(resolveTemplate("${steps.Collect Responses.response_a}", ctx)).toBe("hello");
   });
 });

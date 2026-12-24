@@ -3,13 +3,7 @@ import { createWalker } from "../walker.js";
 import { BranchResolver } from "../core/branch-resolver.js";
 import type { HookAdapter, PersistenceAdapter } from "../adapters.js";
 import type { WalkerNode } from "../core/graph-loader.js";
-import type {
-  GraphSnapshot,
-  StepHandler,
-  StepInput,
-  StepOutput,
-  StepRegistry,
-} from "../types.js";
+import type { GraphSnapshot, StepHandler, StepInput, StepOutput, StepRegistry } from "../types.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Harness
@@ -107,13 +101,7 @@ function createHarness(opts: HarnessOptions) {
     },
     async recordStepCompleted(runId, nodeId, input, output, durationMs) {
       record(["recordStepCompleted", runId, nodeId, input, output, durationMs]);
-      await over.recordStepCompleted?.(
-        runId,
-        nodeId,
-        input,
-        output,
-        durationMs,
-      );
+      await over.recordStepCompleted?.(runId, nodeId, input, output, durationMs);
     },
     async recordStepFailed(runId, nodeId, input, error, durationMs) {
       record(["recordStepFailed", runId, nodeId, input, error, durationMs]);
@@ -142,8 +130,7 @@ function createHarness(opts: HarnessOptions) {
     /** Node ids whose handler ran, in start order. */
     ran: () => executed.map((e) => e.id),
     inputOf: (id: string) => executed.find((e) => e.id === id)?.input,
-    statuses: () =>
-      calls.filter((c) => c[0] === "updateRunStatus").map((c) => c[2]),
+    statuses: () => calls.filter((c) => c[0] === "updateRunStatus").map((c) => c[2]),
     /** Node ids passed to the given step-level persistence method, in call order. */
     stepCalls: (method: keyof PersistenceAdapter) =>
       calls.filter((c) => c[0] === method).map((c) => c[2]),
@@ -163,11 +150,7 @@ function deferred<T = void>() {
   return { promise, resolve, reject };
 }
 
-async function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: () => string,
-): Promise<T> {
+async function withTimeout<T>(promise: Promise<T>, ms: number, message: () => string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
@@ -196,8 +179,7 @@ function barrier(parties: number, ms = 1000) {
       return withTimeout(
         all.promise,
         ms,
-        () =>
-          `barrier: only ${arrived}/${parties} nodes started — they did not run concurrently`,
+        () => `barrier: only ${arrived}/${parties} nodes started — they did not run concurrently`,
       );
     },
   };
@@ -275,14 +257,7 @@ describe("createWalker: linear pipeline", () => {
       ["loadRunData", RUN_ID],
       ["updateRunStatus", RUN_ID, "running"],
       ["recordStepRunning", RUN_ID, "A"],
-      [
-        "recordStepCompleted",
-        RUN_ID,
-        "A",
-        { steps: {}, trigger },
-        out("A"),
-        duration,
-      ],
+      ["recordStepCompleted", RUN_ID, "A", { steps: {}, trigger }, out("A"), duration],
       ["recordStepRunning", RUN_ID, "B"],
       [
         "recordStepCompleted",
@@ -441,10 +416,7 @@ describe("createWalker: branching", () => {
     "convergence node after the branch runs once, fed only by the active '%s' path",
     async (branch) => {
       const h = createHarness({
-        graph: snapshot(
-          [cond("c"), "X", "Y", "M"],
-          ["c:true->X", "c:false->Y", "X->M", "Y->M"],
-        ),
+        graph: snapshot([cond("c"), "X", "Y", "M"], ["c:true->X", "c:false->Y", "X->M", "Y->M"]),
         behaviours: { c: async () => ({ branch }) },
       });
 
@@ -651,10 +623,7 @@ describe("createWalker: failures", () => {
     const releaseC = deferred();
     const trigger = { q: 1 };
     const h = createHarness({
-      graph: snapshot(
-        ["A", "B", "C", "D", "E"],
-        ["A->B", "A->C", "B->D", "C->E"],
-      ),
+      graph: snapshot(["A", "B", "C", "D", "E"], ["A->B", "A->C", "B->D", "C->E"]),
       trigger,
       behaviours: {
         B: async () => {
@@ -713,8 +682,7 @@ describe("createWalker: failures", () => {
         },
       },
       onCall: (call) => {
-        if (call[0] === "recordStepFailed" && call[2] === "Y")
-          yFailed.resolve();
+        if (call[0] === "recordStepFailed" && call[2] === "Y") yFailed.resolve();
       },
     });
 
@@ -725,21 +693,13 @@ describe("createWalker: failures", () => {
 
   test("an unknown step type fails the node with 'Unknown step type'", async () => {
     const h = createHarness({
-      graph: snapshot(
-        ["A", { id: "Q", type: "mystery" }, "Z"],
-        ["A->Q", "Q->Z"],
-      ),
+      graph: snapshot(["A", { id: "Q", type: "mystery" }, "Z"], ["A->Q", "Q->Z"]),
     });
 
-    await expect(h.orchestrate()).rejects.toThrow(
-      'Unknown step type "mystery"',
-    );
+    await expect(h.orchestrate()).rejects.toThrow('Unknown step type "mystery"');
 
     const failed = h.callsFor("Q");
-    expect(failed.map((c) => c[0])).toEqual([
-      "recordStepRunning",
-      "recordStepFailed",
-    ]);
+    expect(failed.map((c) => c[0])).toEqual(["recordStepRunning", "recordStepFailed"]);
     expect(failed[1][3]).toEqual({ steps: { A: out("A") }, trigger: {} });
     expect((failed[1][4] as Error).message).toBe('Unknown step type "mystery"');
     expect(h.ran()).toEqual(["A"]);
@@ -841,10 +801,7 @@ describe("createWalker: hooks", () => {
   //  └───→ B ─────────────┴→ C
   test("a suspendable node runs alongside a regular node in the same level", async () => {
     const releaseReview = deferred<StepOutput>();
-    const { hooks, suspended } = suspendOn(
-      "review",
-      () => releaseReview.promise,
-    );
+    const { hooks, suspended } = suspendOn("review", () => releaseReview.promise);
     const h = createHarness({
       graph: snapshot(
         ["A", { id: "R", type: "review" }, "B", "C"],
@@ -878,10 +835,7 @@ describe("createWalker: hooks", () => {
       throw reviewError;
     });
     const h = createHarness({
-      graph: snapshot(
-        ["A", { id: "R", type: "review" }, "B"],
-        ["A->R", "R->B"],
-      ),
+      graph: snapshot(["A", { id: "R", type: "review" }, "B"], ["A->R", "R->B"]),
       hooks,
     });
 
@@ -906,10 +860,7 @@ describe("createWalker: hooks", () => {
     });
 
     await expect(h.orchestrate()).rejects.toThrow('Unknown step type "review"');
-    expect(h.callsFor("R").map((c) => c[0])).toEqual([
-      "recordStepRunning",
-      "recordStepFailed",
-    ]);
+    expect(h.callsFor("R").map((c) => c[0])).toEqual(["recordStepRunning", "recordStepFailed"]);
   });
 });
 

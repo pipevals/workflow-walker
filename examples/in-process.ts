@@ -55,10 +55,7 @@ const steps: StepRegistry = {
   isLong: {
     branches: true,
     handler: async (config, input) => ({
-      branch:
-        String(input.steps.draft.text).length > Number(config.max)
-          ? "long"
-          : "short",
+      branch: String(input.steps.draft.text).length > Number(config.max) ? "long" : "short",
     }),
   },
   summarize: {
@@ -78,10 +75,7 @@ const steps: StepRegistry = {
 };
 
 // A run store in memory. A real app would read and write a database here.
-const runs = new Map<
-  string,
-  { status: string; trigger: Record<string, unknown> }
->();
+const runs = new Map<string, { status: string; trigger: Record<string, unknown> }>();
 const log: string[] = [];
 
 const persistence: PersistenceAdapter = {
@@ -98,9 +92,7 @@ const persistence: PersistenceAdapter = {
     log.push(`  ${nodeId}: running`);
   },
   async recordStepCompleted(runId, nodeId, _input, output, durationMs) {
-    log.push(
-      `  ${nodeId}: completed in ${durationMs}ms → ${JSON.stringify(output)}`,
-    );
+    log.push(`  ${nodeId}: completed in ${durationMs}ms → ${JSON.stringify(output)}`);
   },
   async recordStepFailed(runId, nodeId, _input, error) {
     log.push(`  ${nodeId}: failed (${String(error)})`);
@@ -111,10 +103,7 @@ const orchestrate = createWalker({ persistence, steps });
 
 for (const [runId, text] of [
   ["short-run", "Ship it."],
-  [
-    "long-run",
-    "A walker runs each level of the graph in parallel, then the next one.",
-  ],
+  ["long-run", "A walker runs each level of the graph in parallel, then the next one."],
 ]) {
   runs.set(runId, { status: "pending", trigger: { text } });
   const results = await orchestrate(runId);

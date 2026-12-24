@@ -53,10 +53,7 @@ describe("resolveInputs", () => {
 
   //  a → b       (perspective of a)
   test("entry node with no upstream has empty steps", () => {
-    const graph = makeGraph(
-      [{ id: "a" }, { id: "b" }],
-      [{ sourceNodeId: "a", targetNodeId: "b" }],
-    );
+    const graph = makeGraph([{ id: "a" }, { id: "b" }], [{ sourceNodeId: "a", targetNodeId: "b" }]);
 
     const input = resolveInputs(graph.nodeMap.get("a")!, graph, new Map(), {});
 
@@ -81,10 +78,7 @@ describe("resolveInputs", () => {
 
   //  a (no slug) → b
   test("does not add slug key when slug is absent", () => {
-    const graph = makeGraph(
-      [{ id: "a" }, { id: "b" }],
-      [{ sourceNodeId: "a", targetNodeId: "b" }],
-    );
+    const graph = makeGraph([{ id: "a" }, { id: "b" }], [{ sourceNodeId: "a", targetNodeId: "b" }]);
 
     const results = new Map<string, Record<string, unknown>>();
     results.set("a", { val: 1 });

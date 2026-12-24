@@ -104,8 +104,6 @@ describe("loadGraph", () => {
         nodes: [],
         edges: [{ id: "e9", sourceNodeId: "x", targetNodeId: "y" }],
       }),
-    ).toThrow(
-      new Error('Edge "e9" references missing node(s): source "x" target "y"'),
-    );
+    ).toThrow(new Error('Edge "e9" references missing node(s): source "x" target "y"'));
   });
 });

@@ -4,9 +4,7 @@ const MISSING = Symbol("MISSING");
 
 export class DotPathError extends Error {
   constructor(public readonly path: string) {
-    super(
-      `Cannot resolve dot-path "${path}": path not found or value is undefined`,
-    );
+    super(`Cannot resolve dot-path "${path}": path not found or value is undefined`);
     this.name = "DotPathError";
   }
 }
@@ -42,8 +40,7 @@ const WHOLE_DOTPATH_RE = /^(?:steps|trigger)\.[\w.[\]-]+$/;
  * Matches interpolation expressions: ${steps.X.Y}, ${trigger.X},
  * {{steps.X.Y}}, or {{trigger.X}}.
  */
-const INTERPOLATION_RE =
-  /\$\{((?:steps|trigger)\.[^}]+)\}|\{\{((?:steps|trigger)\.[^}]+)\}\}/g;
+const INTERPOLATION_RE = /\$\{((?:steps|trigger)\.[^}]+)\}|\{\{((?:steps|trigger)\.[^}]+)\}\}/g;
 
 /**
  * Recursively walks a value and replaces dot-path expressions with their
@@ -57,10 +54,7 @@ const INTERPOLATION_RE =
  *    within a larger string are replaced inline, returning a string.
  * 3. **Literal** — strings without dot-path references are returned as-is.
  */
-export function resolveTemplate(
-  template: unknown,
-  context: Record<string, unknown>,
-): unknown {
+export function resolveTemplate(template: unknown, context: Record<string, unknown>): unknown {
   if (typeof template === "string") {
     // Whole-string dot-path (preserves non-string types)
     if (WHOLE_DOTPATH_RE.test(template)) {
