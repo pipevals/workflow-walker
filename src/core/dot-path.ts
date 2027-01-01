@@ -36,11 +36,32 @@ export function resolveDotPath(obj: unknown, path: string): unknown {
  */
 const WHOLE_DOTPATH_RE = /^(?:steps|trigger)\.[\w.[\]-]+$/;
 
+/** Matches where a reference opens: ${steps.X, {{steps.X, ${trigger.X or {{trigger.X. */
+const OPENING_RE = /(?:\$\{|\{\{)(?=(?:steps|trigger)\.[^}])/g;
+
 /**
- * Matches interpolation expressions: ${steps.X.Y}, ${trigger.X},
- * {{steps.X.Y}}, or {{trigger.X}}.
+ * Replaces interpolation expressions: ${steps.X.Y}, ${trigger.X},
+ * {{steps.X.Y}}, or {{trigger.X}}. Each one reaches to the first closing brace
+ * behind its opening.
+ *
+ * It looks for the closing braces beside the openings, because one pattern for
+ * both would read on to the end of the text from each opening that isn't closed.
  */
-const INTERPOLATION_RE = /\$\{((?:steps|trigger)\.[^}]+)\}|\{\{((?:steps|trigger)\.[^}]+)\}\}/g;
+function replaceReferences(text: string, valueOf: (path: string) => string): string {
+  let replaced = "";
+  let read = 0;
+  let close = -1;
+  for (const { 0: opening, index } of text.matchAll(OPENING_RE)) {
+    if (index < read) continue;
+    const start = index + opening.length;
+    if (close < start) close = text.indexOf("}", start);
+    if (close === -1) break;
+    if (opening === "{{" && text[close + 1] !== "}") continue;
+    replaced += text.slice(read, index) + valueOf(text.slice(start, close));
+    read = close + (opening === "{{" ? 2 : 1);
+  }
+  return replaced + text.slice(read);
+}
 
 /**
  * Recursively walks a value and replaces dot-path expressions with their
@@ -62,11 +83,7 @@ export function resolveTemplate(template: unknown, context: Record<string, unkno
     }
 
     // Inline interpolation: replace ${steps.X.Y} / {{steps.X.Y}} expressions
-    return template.replace(INTERPOLATION_RE, (_, dollarPath, mustachePath) => {
-      const path = dollarPath ?? mustachePath;
-      const value = resolveDotPath(context, path);
-      return String(value);
-    });
+    return replaceReferences(template, (path) => String(resolveDotPath(context, path)));
   }
 
   if (Array.isArray(template)) {

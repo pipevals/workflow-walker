@@ -131,6 +131,37 @@ describe("resolveTemplate", () => {
     expect(resolveTemplate("steps.foo.bar extra text", ctx)).toBe("steps.foo.bar extra text");
   });
 
+  test.each([
+    ["never closed", "a ${steps.n1.a and {{trigger.b"],
+    ["without a path", "${steps.} {{trigger.}}"],
+    ["closed by one brace of two", "{{steps.n1.a} b"],
+  ])("leaves a reference %s as it is", (_what, text) => {
+    expect(resolveTemplate(text, { steps: {}, trigger: {} })).toBe(text);
+  });
+
+  test("resolves a reference behind one that isn't closed", () => {
+    const ctx = { steps: { n1: { a: "A" } }, trigger: { q: "Q" } };
+    expect(resolveTemplate("{{steps.x ${trigger.q} {{steps.n1.a}} ${steps.", ctx)).toBe(
+      "{{steps.x Q A ${steps.",
+    );
+  });
+
+  test("a reference reaches to the first closing brace", () => {
+    const ctx = { steps: { n1: { a: "A" } }, trigger: { q: "n1" } };
+    expect(() => resolveTemplate("${steps.${trigger.q}.a}", ctx)).toThrow(
+      new DotPathError("steps.${trigger.q"),
+    );
+  });
+
+  // Reading on to the end of the text from each opening took ten seconds here.
+  test.each([
+    "${steps.".repeat(50_000),
+    "{{steps.".repeat(50_000),
+    `${"{{steps.".repeat(50_000)}}`,
+  ])("reads a long text of references that aren't closed in one pass", (text) => {
+    expect(resolveTemplate(text, { steps: {} })).toBe(text);
+  });
+
   test("labels with spaces use interpolation syntax, not whole-string dot-path", () => {
     const ctx = {
       steps: { "Collect Responses": { response_a: "hello" } },
